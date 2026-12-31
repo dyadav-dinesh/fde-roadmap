@@ -66,7 +66,7 @@ a:hover{color:var(--amber)}
   background:rgba(10,16,25,.78);border-bottom:1px solid var(--line)}
 .topbar .wrap{display:flex;align-items:center;gap:22px;height:62px}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--paper)}
-.brand__mark{width:30px;height:30px;border:1.5px solid var(--amber);border-radius:50%;display:grid;place-items:center;
+.brand__mark{flex:none;width:30px;height:30px;border:1.5px solid var(--amber);border-radius:50%;display:grid;place-items:center;
   font-family:var(--f-display);font-weight:700;font-size:13px;color:var(--amber);letter-spacing:-.02em}
 .brand__name{font-family:var(--f-display);font-weight:600;font-size:17px;letter-spacing:-.01em}
 .nav{display:flex;gap:4px;margin-left:8px}
@@ -153,6 +153,7 @@ section.block{padding:46px 0 10px}
 .phase__lv{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
 .chip-l{font-family:var(--f-mono);font-size:11px;text-decoration:none;color:var(--paper-2);border:1px solid var(--ink-3);border-radius:6px;padding:2px 6px}
 .chip-l:hover{border-color:var(--c);color:var(--paper)}
+.chip-l.opt{border:1px dashed var(--paper-3)}
 .chip-l.done{background:var(--c);color:#0a1019;border-color:var(--c)}
 
 /* ---------- progress bar ---------- */
@@ -176,6 +177,8 @@ details[open]>summary .chev{transform:rotate(90deg)}
 .pill.prog{border-color:var(--amber);color:var(--amber)}
 .pill.done{border-color:var(--teal);color:#06231f;background:var(--teal)}
 .tag{display:inline-block;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--c);margin-right:10px}
+.tag--opt{color:var(--paper-2);border:1px dashed var(--paper-3);border-radius:999px;padding:0 8px}
+.mod__c.opt::before{content:"optional · "}
 
 .meta-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:14px;margin-bottom:18px}
 .note-box{border:1px solid var(--line);border-radius:var(--r-sm);padding:12px 14px;background:rgba(7,12,20,.45)}

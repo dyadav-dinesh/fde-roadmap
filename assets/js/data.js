@@ -484,7 +484,7 @@ window.ROADMAP = {
    "title": "How LLMs Work",
    "phase": "foundations",
    "summary": "A working mental model of tokens, embeddings, attention, training, inference, sampling and model choice.",
-   "fde": "FDE Phase 3 · Aug 2027 (wk 1–2)",
+   "fde": "FDE Phase 1 · Feb → Apr 2027 (alongside Level 0)",
    "projects": [],
    "twist": "Maps directly to NS0-901 Domain 1–2 (training vs inference, predictive vs generative AI). Study both together.",
    "resources": [
@@ -911,7 +911,7 @@ window.ROADMAP = {
    "title": "Building with LLM APIs",
    "phase": "foundations",
    "summary": "Turn single model calls into dependable software: messages, streaming, structured output, tools, concurrency, retries and cost tracking.",
-   "fde": "FDE Phase 3 · Aug–Sep 2027 (wk 1–4)",
+   "fde": "FDE Phase 2 · May → Jun 2027",
    "projects": [
     5
    ],
@@ -1293,7 +1293,7 @@ window.ROADMAP = {
    "title": "Prompt Engineering",
    "phase": "foundations",
    "summary": "Design instructions that make model behaviour reliable: structure, examples, reasoning, system prompts, output control and versioning.",
-   "fde": "FDE Phase 3 · Sep 2027 (wk 3–4)",
+   "fde": "FDE Phase 2 · Jul 2027",
    "projects": [
     5
    ],
@@ -1542,7 +1542,7 @@ window.ROADMAP = {
    "title": "Retrieval & RAG",
    "phase": "retrieval",
    "summary": "Ingestion, chunking, embeddings, vector and hybrid search, reranking, grounding with citations and advanced RAG patterns.",
-   "fde": "FDE Phase 3 · Sep 2027 (wk 5–6)",
+   "fde": "FDE Phase 3 · Aug 2027 (wk 1–3)",
    "projects": [
     6
    ],
@@ -1957,7 +1957,7 @@ window.ROADMAP = {
    "title": "AI Agents & MCP",
    "phase": "agentic",
    "summary": "Agent loops, planning, tool design, MCP, memory, multi-agent patterns, LangGraph, sandboxing and failure recovery.",
-   "fde": "FDE Phase 3 · Oct 2027 (wk 9–10)",
+   "fde": "FDE Phase 3 · Sep–Oct 2027 (wk 8–11)",
    "projects": [
     4,
     5
@@ -2485,7 +2485,7 @@ window.ROADMAP = {
    "title": "Context Engineering",
    "phase": "agentic",
    "summary": "Treat the context window as a budget: selection, compaction, memory offloading, tool-output management, caching and harness design.",
-   "fde": "FDE Phase 3 · Oct 2027",
+   "fde": "FDE Phase 3 · Oct 2027 (wk 12–13)",
    "projects": [
     5
    ],
@@ -2766,7 +2766,7 @@ window.ROADMAP = {
    "title": "LLM Evaluations",
    "phase": "trust",
    "summary": "Move past vibe-testing: golden datasets, LLM-as-judge, offline and online evals, regression gates, RAG and agent evals.",
-   "fde": "FDE Phase 3 · Sep–Oct 2027 (wk 7–8)",
+   "fde": "FDE Phase 3 · Aug–Sep 2027 (wk 4–7)",
    "projects": [
     4,
     5,
@@ -3192,7 +3192,7 @@ window.ROADMAP = {
    "title": "AI Security",
    "phase": "trust",
    "summary": "Threat-model LLM, RAG and agent systems: prompt injection, exfiltration, guardrails, tool permissions, PII, red teaming and governance.",
-   "fde": "FDE Phase 3 · Nov 2027 (wk 13–14)",
+   "fde": "FDE Phase 3 · Nov 2027 (wk 14–16)",
    "projects": [
     5,
     6,
@@ -4742,7 +4742,8 @@ window.ROADMAP = {
    "title": "Multimodal AI",
    "phase": "frontier",
    "summary": "Vision, documents and charts, audio, realtime voice, cross-modal retrieval and choosing a multimodal model.",
-   "fde": "FDE Phase 3 · Nov 2027 (awareness) · stretch",
+   "optional": true,
+   "fde": "Optional · any time after Phase 3, if a target role needs it",
    "projects": [],
    "twist": "Visual RAG over scanned runbooks and architecture diagrams.",
    "resources": [
@@ -5293,7 +5294,8 @@ window.ROADMAP = {
    "title": "Fine-Tuning",
    "phase": "frontier",
    "summary": "Fine-tune only when prompting and retrieval have measurably run out. Covers SFT, LoRA/QLoRA, DPO, RFT, distillation and serving adapters.",
-   "fde": "FDE Phase 3 · Nov 2027 (wk 15–16) · decision memo",
+   "optional": true,
+   "fde": "Optional · any time after Phase 3, starting with the decision memo",
    "projects": [],
    "twist": "Write the prompt vs RAG vs fine-tune decision memo for three customer problems.",
    "resources": [
@@ -5765,6 +5767,7 @@ window.ROADMAP = {
     },
     {
      "id": "L14.m6",
+     "optional": true,
      "title": "Voice or multimodal build",
      "outcome": "",
      "topics": [
@@ -7168,11 +7171,11 @@ window.ROADMAP = {
   },
   {
    "date": "2027-04-30",
-   "label": "Phase 1 done · Projects 1–2"
+   "label": "Phase 1 done · Projects 1–2 + LLM basics"
   },
   {
    "date": "2027-07-31",
-   "label": "Phase 2 done · Project 3 on Kubernetes"
+   "label": "Phase 2 done · Project 3 + first LLM app"
   },
   {
    "date": "2027-11-30",
