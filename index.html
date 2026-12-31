@@ -24,7 +24,7 @@
   <div class="wrap">
     <a class="brand" href="#top" aria-label="Home"><span class="brand__mark">DY</span><span class="brand__name">Storage → FDE logbook</span></a>
     <nav class="nav" id="nav" aria-label="Sections">
-      <a href="#role">Current role</a><a href="#map">Phases</a><a href="#levels">Levels</a><a href="#projects">Projects</a><a href="#certs">Certs</a><a href="#platform">Platform</a><a href="#customer">Customer</a>
+      <a href="#week">This week</a><a href="#role">Current role</a><a href="#map">Phases</a><a href="#levels">Levels</a><a href="#projects">Projects</a><a href="#certs">Certs</a><a href="#platform">Platform</a><a href="#customer">Customer</a>
     </nav>
     <div class="topbar__actions">
       <span class="save-dot" id="saveDot" title="Saved in this browser"></span>
@@ -62,6 +62,12 @@
     </div>
     <div class="wrap timeline" aria-label="Milestone timeline"><div class="tl" id="timeline"></div></div>
   </section>
+
+  <section class="block" id="week"><div class="wrap">
+    <div class="sec-head"><div><div class="sec-num" id="weekDates">THIS WEEK</div><h2>Next up</h2><p id="weekGoal"></p></div>
+      <div class="week__side"><span class="pill" id="weekPace" hidden></span><span id="weekMilestone"></span></div></div>
+    <div class="card week__card"><div id="weekList"></div><button class="btn" id="btnWeek" hidden>Show the next items</button></div>
+  </div></section>
 
   <div class="toolbar">
     <div class="wrap">

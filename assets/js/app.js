@@ -90,6 +90,21 @@
   const levelGoal = L => L.optional ? levelLeaves(L) : core(levelLeaves(L));   // an optional level still tracks itself
   const CORE = core(ALL), CORE_LEVELS = D.levels.filter(L => !L.optional).length;
 
+  // Dated plan behind "This week". A ref is a level ("L4"), a project ("P2") or a track group ("cert.901.d1").
+  const REF = new Map(), SOURCE = new Map();   // ref -> item ids; item id -> { label, href }
+  const source = (ids, label, href) => ids.forEach(id => SOURCE.set(id, { label, href }));
+  D.levels.forEach(L => {
+    REF.set(L.id, core(levelLeaves(L)));
+    L.modules.forEach(m => source(moduleLeaves(m), `Level ${L.n} · ${m.title}`, "#lvl-" + L.n));
+    L.capstones.forEach(c => source(c.items.map(i => i.id), `Level ${L.n} · Build: ${c.title}`, "#lvl-" + L.n));
+  });
+  D.fdeProjects.forEach(p => { REF.set("P" + p.n, projLeaves(p)); source(projLeaves(p), `Project ${p.n} · ${p.title}`, "#proj-" + p.n); });
+  D.tracks.forEach(t => t.groups.forEach(g => { REF.set(g.id, groupLeaves(g)); source(groupLeaves(g), g.title, "#card-" + t.id); }));
+  const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+  const day = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+  const PLAN = D.schedule.map(s => ({ ids: s.refs.flatMap(r => REF.get(r) || []), from: day(s.start), last: day(s.end), to: addDays(day(s.end), 1) }));
+  const PLAN_IDS = PLAN.flatMap(s => s.ids);
+
   /* ---------------- refs for live updates ---------------- */
   const UI = { cbs: new Map(), lis: new Map(), bars: [], modCbs: [], levelPills: [], phaseChips: [], projCards: [] };
 
@@ -229,6 +244,64 @@
     });
   }
 
+  /* ---------------- this week: next items and pace ---------------- */
+  // Items are expected evenly across their dates. Within a week either side of that line is "on track".
+  const plannedIn = (s, t) => s.ids.length * Math.max(0, Math.min(1, (t - s.from) / (s.to - s.from)));
+  const plannedBy = t => PLAN.reduce((n, s) => n + plannedIn(s, t), 0);
+  const shortDate = d => d.toLocaleDateString(undefined, { day: "numeric", month: "short" });
+  const items = n => n + (n === 1 ? " item" : " items");
+  let week = null;                      // { day, sunday, end, rows: [{ id, cb, li }] }, kept until asked for more
+
+  // Overdue parts of the plan first, oldest first. Then whichever current part is furthest behind,
+  // reaching into later parts only if needed.
+  function nextItems(count, now, end) {
+    const rank = s => s.to <= now ? 0 : s.from < end ? 1 : 2;
+    const parts = PLAN.map(s => ({ s, rank: rank(s), left: s.ids.filter(id => !isOn(id)), gap: plannedIn(s, end) - s.ids.filter(isOn).length, picked: [] }));
+    const order = [];
+    for (let k = 0; k < count; k++) {
+      const p = parts.filter(x => x.left.length).sort((a, b) => a.rank - b.rank || [a.s.to - b.s.to, b.gap - a.gap, a.s.from - b.s.from][a.rank])[0];
+      if (!p) break;
+      if (!p.picked.length) order.push(p);
+      p.picked.push(p.left.shift()); p.gap--;
+    }
+    return order.flatMap(p => p.picked.map(id => ({ id, last: p.s.last, to: p.s.to })));
+  }
+  function stillNeeded(end) { return Math.max(0, Math.ceil(plannedBy(end) - 1e-6) - PLAN_IDS.filter(isOn).length); }
+
+  function renderWeek() {
+    const now = new Date(), monday = addDays(now, -((now.getDay() + 6) % 7)), end = addDays(monday, 7);
+    week = { day: now.toDateString(), sunday: addDays(monday, 6), end, rows: [] };
+    $("#weekDates").textContent = `THIS WEEK · ${shortDate(monday)} – ${shortDate(week.sunday)}`;
+    const ul = el("ul", { class: "ck week__list" });
+    nextItems(Math.max(5, Math.min(10, stillNeeded(end))), now, end).forEach(({ id, last, to }) => {
+      const src = SOURCE.get(id), late = to <= now, cid = "wk-" + id.replace(/[^a-z0-9]/gi, "-");
+      const cb = el("input", { type: "checkbox", class: "cb", id: cid, "data-id": id });
+      const li = el("li", {}, cb, el("div", {}, el("label", { for: cid }, el("span", { class: "t" }, LEAF.get(id).text)),
+        el("div", { class: "week__src" },
+          el("a", { href: src.href, title: "Show this item in the roadmap", onclick: e => { e.preventDefault(); goTo(id); } }, src.label),
+          el("span", { class: late ? "late" : null }, (late ? " · was due " : " · by ") + shortDate(last)))));
+      week.rows.push({ id, cb, li }); ul.append(li);
+    });
+    $("#weekList").replaceChildren(week.rows.length ? ul : el("p", { class: "week__done" }, "Everything in the plan is ticked."));
+    const today = now.toLocaleDateString("en-CA"), next = D.milestones.find(m => m.date >= today);
+    const days = next && Math.round((day(next.date) - addDays(now, 0)) / 864e5);
+    $("#weekMilestone").textContent = next ? `Next milestone: ${next.label} (${days ? `${shortDate(day(next.date))}, in ${days} day${days === 1 ? "" : "s"}` : "today"})` : "";
+  }
+  function updateWeek() {
+    if (!week) return;
+    week.rows.forEach(({ id, cb, li }) => { const on = isOn(id); cb.checked = on; li.classList.toggle("is-done", on); });
+    $("#btnWeek").hidden = !week.rows.some(r => isOn(r.id));
+    const now = new Date(), done = PLAN_IDS.filter(isOn).length, today = Math.floor(plannedBy(now)), need = stillNeeded(week.end);
+    const behind = done < Math.floor(plannedBy(addDays(now, -7))), ahead = done > Math.ceil(plannedBy(addDays(now, 7)));
+    const pace = $("#weekPace"), own = !!state.updated;   // visitors have no saved progress, so show them no pace
+    pace.hidden = !own;
+    pace.className = "pill " + (behind ? "late" : "done");
+    pace.textContent = behind ? `Behind · ${items(today - done)}` : ahead ? `Ahead · ${items(done - today)}` : "On track";
+    $("#weekGoal").textContent = !own ? "What the plan has for now. Your pace shows here once you tick something in this browser."
+      : behind ? "Start with these: overdue items come first. If the plan no longer fits, move its dates instead of rushing."
+      : need ? `Tick ${need} more by Sunday to stay on plan.` : "This week's share is done. These come next.";
+  }
+
   /* ---------------- refresh (progress + checkbox state) ---------------- */
   let artTimer = null, lastArtP = -1;
   function refresh() {
@@ -258,6 +331,7 @@
     $("#artCaption").textContent = `${done} of ${CORE.length} ticks drawn` + (extra ? ` · +${extra} optional` : "");
     $("#artSeed").textContent = `SEED 2028 · FIELD ${(p * 100).toFixed(1)}%`;
     if (Math.abs(p - lastArtP) > 0.0004) { clearTimeout(artTimer); artTimer = setTimeout(() => { lastArtP = p; window.RoadmapArt.draw($("#art"), p); }, lastArtP < 0 ? 0 : 220); }
+    updateWeek();
     applyFilter();
   }
 
@@ -326,13 +400,26 @@
   window.addEventListener("storage", e => { if (e.key === KEY || e.key === null) syncFromStorage(); });
   window.addEventListener("pageshow", e => { if (e.persisted) syncFromStorage(); });
   window.addEventListener("pagehide", flushNotes);
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushNotes(); });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") flushNotes();
+    else if (week && week.day !== new Date().toDateString()) { renderWeek(); refresh(); }   // left open overnight
+  });
+
+  function clearSearch() { query = ""; $("#q").value = ""; setFilter("all"); }
+  // from "This week" to the same item in the roadmap
+  function goTo(id) {
+    const li = UI.lis.get(id);
+    if (li.classList.contains("hidden")) clearSearch();
+    for (let d = li.closest("details"); d; d = d.parentElement.closest("details")) d.open = true;
+    li.scrollIntoView({ block: "center" }); UI.cbs.get(id).focus({ preventScroll: true });
+  }
+  $("#btnWeek").addEventListener("click", () => { renderWeek(); refresh(); const r = week.rows[0]; if (r) r.cb.focus({ preventScroll: true }); });
 
   // links to a level or project: clear a search that hides it, and open the card
   function revealTarget(hash) {
     if (!/^#(lvl|proj)-\d+$/.test(hash)) return null;
     const target = $(hash); if (!target) return null;
-    if (target.classList.contains("hidden")) { query = ""; $("#q").value = ""; setFilter("all"); }
+    if (target.classList.contains("hidden")) clearSearch();
     if (target.tagName === "DETAILS") target.open = true;
     return target;
   }
@@ -366,7 +453,7 @@
     const known = Object.keys(obj.checked).filter(k => LEAF.has(k)).length;
     dropPendingNotes();
     state = Object.assign(blank(), { checked: obj.checked, notes: obj.notes || {} });
-    save(); fillNotes(); refresh();
+    save(); fillNotes(); renderWeek(); refresh();
     toast(`Loaded ${known} ticks from ${src}`);
   }
   $("#btnExport").addEventListener("click", doExport);
@@ -379,7 +466,7 @@
   });
   $("#btnReset").addEventListener("click", () => {
     if (!confirm("Reset all ticks and notes in this browser? Export first if you want a backup.")) return;
-    dropPendingNotes(); state = blank(); save(); fillNotes(); refresh(); toast("Reset to the starting state");
+    dropPendingNotes(); state = blank(); save(); fillNotes(); renderWeek(); refresh(); toast("Reset to the starting state");
   });
 
   let toastT; function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2600); }
@@ -405,7 +492,7 @@
       } catch (e) { /* no published progress: fine */ }
       fillNotes();
     }
-    stampSaved(); refresh();
+    stampSaved(); renderWeek(); refresh();
     const target = revealTarget(location.hash); if (target) target.scrollIntoView({ behavior: "instant" });
   }
   boot();
