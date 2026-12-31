@@ -14,8 +14,9 @@ A personal, tickable roadmap from storage engineering (ONTAP, StorageGRID, Linux
 | **04 · Portfolio** | 8 FDE projects, each with a definition-of-done checklist |
 | **05 · NetApp AI certs** | The AI Solutions Associate path (NS0-230) and the NS0-901 AI Expert domains and objectives |
 | **06 · Platform** | Cloud, Kubernetes + Trident, IaC, observability and front end (FDE Phase 2) |
+| **07 · Customer** | Discovery, scoping, demos and objections, spread across FDE Phases 1–5 |
 
-That's **1,276 checkable items**: 1,090 core and 186 optional. Progress bars, level status and the hero artwork update as you tick.
+That's **1,295 checkable items**: 1,109 core and 186 optional. Progress bars, level status and the hero artwork update as you tick.
 
 The optional items are Levels 12 (Multimodal AI) and 13 (Fine-Tuning), plus the voice or multimodal build in Level 14. You can tick them, but they don't count towards level, phase or overall progress.
 

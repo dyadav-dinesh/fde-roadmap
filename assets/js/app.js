@@ -139,10 +139,12 @@
   }
 
   /* ---------------- render: tracks ---------------- */
+  const TRACK_COLOR = { cert: "var(--ph-retrieval)", platform: "var(--ph-production)", customer: "var(--coral)" };
   function renderTrack(t, open) {
+    const color = TRACK_COLOR[t.id] || "var(--amber)";
     const ids = trackLeaves(t);
-    const { b, pct } = bar(ids, t.id === "cert" ? "var(--ph-retrieval)" : t.id === "platform" ? "var(--ph-production)" : "var(--amber)");
-    const card = el("details", { class: "card track", id: "card-" + t.id, open: open || null, style: `--c:${t.id === "cert" ? "var(--ph-retrieval)" : t.id === "platform" ? "var(--ph-production)" : "var(--amber)"}` },
+    const { b, pct } = bar(ids, color);
+    const card = el("details", { class: "card track", id: "card-" + t.id, open: open || null, style: `--c:${color}` },
       el("summary", {},
         el("div", { class: "card__idx", "aria-hidden": "true" }, t.icon),
         el("div", {}, el("div", { class: "card__title" }, t.title), el("div", { class: "card__sub" }, t.kicker)),
@@ -390,6 +392,7 @@
     renderPhases(); renderLevels(); renderProjects();
     $("#track-cert").append(renderTrack(D.tracks[1], true));
     $("#track-platform").append(renderTrack(D.tracks[2], false));
+    $("#track-customer").append(renderTrack(D.tracks[3], true));
     indexHeadings();
     if (!state) {
       state = blank();
