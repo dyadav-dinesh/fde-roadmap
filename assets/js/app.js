@@ -84,6 +84,12 @@
   D.fdeProjects.forEach(p => p.dod.forEach(reg));
   const ALL = [...LEAF.keys()];
 
+  // Optional levels and modules can be ticked, but never count towards level, phase or overall progress.
+  const OPT = new Set(D.levels.flatMap(L => L.optional ? levelLeaves(L) : L.modules.filter(m => m.optional).flatMap(moduleLeaves)));
+  const core = ids => ids.filter(id => !OPT.has(id));
+  const levelGoal = L => L.optional ? levelLeaves(L) : core(levelLeaves(L));   // an optional level still tracks itself
+  const CORE = core(ALL), CORE_LEVELS = D.levels.filter(L => !L.optional).length;
+
   /* ---------------- refs for live updates ---------------- */
   const UI = { cbs: new Map(), lis: new Map(), bars: [], modCbs: [], levelPills: [], phaseChips: [], projCards: [] };
 
@@ -151,9 +157,9 @@
   function renderPhases() {
     const host = $("#phases");
     D.phases.forEach((p, i) => {
-      const ids = p.levels.flatMap(n => levelLeaves(D.levels[n]));
+      const ids = core(p.levels.flatMap(n => levelLeaves(D.levels[n])));
       const { b, pct } = bar(ids, phColor(p.id));
-      const chips = p.levels.map(n => { const a = el("a", { class: "chip-l", href: "#lvl-" + n }, "L" + n); UI.phaseChips.push({ n, a }); return a; });
+      const chips = p.levels.map(n => { const opt = D.levels[n].optional, a = el("a", { class: "chip-l" + (opt ? " opt" : ""), href: "#lvl-" + n, title: opt ? "Optional level" : null }, "L" + n); UI.phaseChips.push({ n, a }); return a; });
       host.append(el("div", { class: "phase reveal", style: `--c:${phColor(p.id)};animation-delay:${i * 0.05}s` },
         el("div", { class: "phase__n" }, "PHASE " + String(i + 1).padStart(2, "0")),
         el("div", { class: "phase__t" }, p.name), el("div", { class: "phase__tag" }, p.tag),
@@ -165,14 +171,14 @@
   function renderLevels() {
     const host = $("#levelList");
     D.levels.forEach(L => {
-      const c = phColor(L.phase), ids = levelLeaves(L);
+      const c = phColor(L.phase), ids = levelGoal(L);
       const { b, pct } = bar(ids, c);
       const pill = el("span", { class: "pill" }, "not started"); UI.levelPills.push({ L, pill });
       const mods = el("div", { class: "mods" }, L.modules.map(m => {
         const mcb = el("input", { type: "checkbox", class: "cb", "aria-label": "Tick every topic in " + m.title, onclick: e => e.stopPropagation(),
           onchange: e => { const on = e.target.checked; commit(s => moduleLeaves(m).forEach(id => { s.checked[id] = on; })); refresh(); } });
         UI.modCbs.push({ m, cb: mcb });
-        const count = el("span", { class: "mod__c" }, "");
+        const count = el("span", { class: "mod__c" + (m.optional ? " opt" : "") }, "");
         UI.bars.push({ ids: moduleLeaves(m), fill: null, pct: count, fmt: "count" });
         return el("details", { class: "mod", "data-mod": m.id },
           el("summary", {}, mcb, el("span", { class: "mod__t" }, m.title), count, el("span", { class: "chev", "aria-hidden": "true" }, "›")),
@@ -181,14 +187,14 @@
       const caps = L.capstones.map(cp => el("div", { class: "cap" },
         el("div", { class: "eyebrow" }, "Build · level project"), el("h4", {}, cp.title),
         cp.result ? el("p", {}, "Result: " + cp.result) : null, checklist(cp.items)));
-      const projLinks = L.projects.length ? el("div", { class: "proj-links" }, L.projects.map(n => el("a", { href: "#proj-" + n }, "Project " + n))) : el("p", {}, "Concept level: feeds every project.");
+      const projLinks = L.projects.length ? el("div", { class: "proj-links" }, L.projects.map(n => el("a", { href: "#proj-" + n }, "Project " + n))) : L.optional ? null : el("p", {}, "Concept level: feeds every project.");
       const notes = el("textarea", { id: "note-" + L.id, placeholder: "What I built, links, blockers, dates…" });
       notes.value = (state && state.notes && state.notes[L.id]) || "";
       notes.addEventListener("input", () => queueNote(L.id, notes));
       const card = el("details", { class: "card level", id: "lvl-" + L.n, style: `--c:${c}` },
         el("summary", {},
           el("div", { class: "card__idx" }, String(L.n).padStart(2, "0")),
-          el("div", {}, el("span", { class: "tag" }, PH[L.phase].name), el("span", { class: "tag", style: "color:var(--paper-3)" }, L.modules.length + " modules"),
+          el("div", {}, el("span", { class: "tag" }, PH[L.phase].name), el("span", { class: "tag", style: "color:var(--paper-3)" }, L.modules.length + " modules"), L.optional ? el("span", { class: "tag tag--opt" }, "optional") : null,
             el("div", { class: "card__title" }, L.title), el("div", { class: "card__sub" }, L.summary)),
           el("div", { class: "card__meta" }, el("div", { style: "display:flex;gap:8px;align-items:center" }, pill, pct), b)),
         el("div", { class: "card__body" },
@@ -231,21 +237,21 @@
     UI.modCbs.forEach(({ m, cb }) => { const r = ratio(moduleLeaves(m)); cb.checked = r === 1; cb.indeterminate = r > 0 && r < 1; });
     let levelsDone = 0;
     UI.levelPills.forEach(({ L, pill }) => {
-      const r = ratio(levelLeaves(L));
+      const r = ratio(levelGoal(L));
       pill.className = "pill" + (r === 1 ? " done" : r > 0 ? " prog" : "");
       pill.textContent = r === 1 ? "done" : r > 0 ? "in progress" : "not started";
-      if (r === 1) levelsDone++;
+      if (r === 1 && !L.optional) levelsDone++;
     });
-    UI.phaseChips.forEach(({ n, a }) => a.classList.toggle("done", ratio(levelLeaves(D.levels[n])) === 1));
+    UI.phaseChips.forEach(({ n, a }) => a.classList.toggle("done", ratio(levelGoal(D.levels[n])) === 1));
     UI.projCards.forEach(({ p, card }) => card.classList.toggle("complete", ratio(projLeaves(p)) === 1));
-    const done = ALL.filter(isOn).length, p = done / ALL.length;
+    const done = CORE.filter(isOn).length, p = done / CORE.length, extra = [...OPT].filter(isOn).length;
     $("#stPct").textContent = Math.round(p * 100) + "%";
     $("#stItems").textContent = done.toLocaleString();
-    $("#stItems").title = `${done} of ${ALL.length}`;
-    $("#stLevels").textContent = `${levelsDone}/16`;
+    $("#stItems").title = `${done} of ${CORE.length} core items, plus ${extra} of ${OPT.size} optional`;
+    $("#stLevels").textContent = `${levelsDone}/${CORE_LEVELS}`;
     $("#ring").style.setProperty("--p", (p * 100).toFixed(1));
     $("#ringTxt").textContent = Math.round(p * 100) + "%";
-    $("#artCaption").textContent = `${done} of ${ALL.length} ticks drawn`;
+    $("#artCaption").textContent = `${done} of ${CORE.length} ticks drawn` + (extra ? ` · +${extra} optional` : "");
     $("#artSeed").textContent = `SEED 2028 · FIELD ${(p * 100).toFixed(1)}%`;
     if (Math.abs(p - lastArtP) > 0.0004) { clearTimeout(artTimer); artTimer = setTimeout(() => { lastArtP = p; window.RoadmapArt.draw($("#art"), p); }, lastArtP < 0 ? 0 : 220); }
     applyFilter();
@@ -345,7 +351,7 @@
   function doExport() {
     flushNotes();
     const payload = { app: "fde-logbook", version: 1, exportedAt: new Date().toISOString(), checked: state.checked, notes: state.notes,
-      summary: { done: ALL.filter(isOn).length, total: ALL.length } };
+      summary: { done: CORE.filter(isOn).length, total: CORE.length, optionalDone: [...OPT].filter(isOn).length, optionalTotal: OPT.size } };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
     const a = el("a", { href: URL.createObjectURL(blob), download: `progress-${new Date().toISOString().slice(0, 10)}.json` });
     document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
