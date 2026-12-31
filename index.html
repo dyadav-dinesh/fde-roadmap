@@ -23,13 +23,14 @@
 <header class="topbar">
   <div class="wrap">
     <a class="brand" href="#top" aria-label="Home"><span class="brand__mark">DY</span><span class="brand__name">Storage → FDE logbook</span></a>
-    <nav class="nav" aria-label="Sections">
+    <nav class="nav" id="nav" aria-label="Sections">
       <a href="#role">Current role</a><a href="#map">Phases</a><a href="#levels">Levels</a><a href="#projects">Projects</a><a href="#certs">Certs</a><a href="#platform">Platform</a>
     </nav>
     <div class="topbar__actions">
       <span class="save-dot" id="saveDot" title="Saved in this browser"></span>
       <button class="btn" id="btnExport" title="Download progress as JSON" aria-label="Export progress"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v3h16v-3"/></svg><span class="lbl">Export</span></button>
       <button class="btn" id="btnImport" title="Load progress from JSON" aria-label="Import progress"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15V3m0 0 4 4m-4-4-4 4M4 17v3h16v-3"/></svg><span class="lbl">Import</span></button>
+      <button class="btn btn--menu" id="btnMenu" aria-label="Sections menu" aria-controls="nav" aria-expanded="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span class="lbl">Menu</span></button>
       <input type="file" id="fileImport" accept="application/json,.json" hidden>
     </div>
   </div>
