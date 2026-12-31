@@ -127,7 +127,9 @@
     const pos = d => Math.max(0, Math.min(100, ((d - start) / span) * 100));
     const now = new Date();
     tl.append(el("div", { class: "tl__fill", style: `width:${pos(now)}%` }));
-    tl.append(el("div", { class: "tl__now", style: `left:${pos(now)}%` }, "TODAY · " + now.toLocaleDateString(undefined, { day: "2-digit", month: "short", year: "numeric" })));
+    // near either end, the label sits beside its marker instead of running off the page
+    const edge = pos(now) < 15 ? " tl__now--start" : pos(now) > 85 ? " tl__now--end" : "";
+    tl.append(el("div", { class: "tl__now" + edge, style: `left:${pos(now)}%` }, "TODAY · " + now.toLocaleDateString(undefined, { day: "2-digit", month: "short", year: "numeric" })));
     const ms = D.milestones.filter(m => m.date !== "2028-03-01");
     ms.forEach((m, i) => {
       const d = new Date(m.date);

@@ -3746,7 +3746,7 @@ window.ROADMAP = {
       },
       {
        "id": "L9.m9.t2",
-       "text": "Design around"
+       "text": "Case study: design a customer support assistant"
       },
       {
        "id": "L9.m9.t3",
@@ -3774,7 +3774,7 @@ window.ROADMAP = {
       },
       {
        "id": "L9.m9.t9",
-       "text": "Design around"
+       "text": "Case study: design a coding assistant"
       },
       {
        "id": "L9.m9.t10",
@@ -3802,7 +3802,7 @@ window.ROADMAP = {
       },
       {
        "id": "L9.m9.t16",
-       "text": "Design around"
+       "text": "Case study: design a deep research agent"
       },
       {
        "id": "L9.m9.t17",
@@ -4329,7 +4329,7 @@ window.ROADMAP = {
    "id": "L11",
    "title": "Managed AI Platforms",
    "phase": "production",
-   "summary": "Ship on Bedrock, Vertex AI or Azure AI Foundry, open-weight hosts and gateways; know what to buy and what to keep.",
+   "summary": "Ship on Bedrock, Vertex AI or Microsoft Foundry (formerly Azure AI Foundry), open-weight hosts and gateways; know what to buy and what to keep.",
    "fde": "FDE Phase 4 · Jan–Feb 2028",
    "projects": [
     7
@@ -4345,8 +4345,8 @@ window.ROADMAP = {
      "u": "https://cloud.google.com/vertex-ai/docs"
     },
     {
-     "t": "Azure AI Foundry docs",
-     "u": "https://learn.microsoft.com/en-us/azure/ai-foundry/"
+     "t": "Microsoft Foundry docs",
+     "u": "https://learn.microsoft.com/en-us/azure/foundry/"
     },
     {
      "t": "vLLM docs",
@@ -4387,7 +4387,7 @@ window.ROADMAP = {
     },
     {
      "id": "L11.m2",
-     "title": "Platform anatomy: Bedrock, Vertex AI & Azure AI Foundry",
+     "title": "Platform anatomy: Bedrock, Vertex AI & Microsoft Foundry (formerly Azure AI Foundry)",
      "outcome": "Work confidently on at least one managed platform and map its concepts onto the other two.",
      "topics": [
       {
@@ -6678,7 +6678,7 @@ window.ROADMAP = {
       },
       {
        "id": "cert.901.d2.4",
-       "text": "NetApp data tools: BlueXP classification, XCP, Copy and Sync"
+       "text": "NetApp data tools: NetApp Data Classification (formerly BlueXP classification), XCP, Copy and Sync"
       },
       {
        "id": "cert.901.d2.5",
@@ -6716,7 +6716,7 @@ window.ROADMAP = {
       },
       {
        "id": "cert.901.d3.5",
-       "text": "BlueXP for AI: GenAI toolkit, Workload Factory, private data with GenAI"
+       "text": "NetApp Console (formerly BlueXP) for AI: GenAI toolkit, Workload Factory, private data with GenAI"
       }
      ]
     },
