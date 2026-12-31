@@ -6930,6 +6930,130 @@ window.ROADMAP = {
      ]
     }
    ]
+  },
+  {
+   "id": "customer",
+   "icon": "◎",
+   "title": "Customer Skills",
+   "kicker": "Discovery, scoping, demos and objections, spread across FDE Phases 1–5",
+   "groups": [
+    {
+     "id": "customer.discovery",
+     "title": "Discovery · Phase 1 · Feb–Apr 2027",
+     "items": [
+      {
+       "id": "customer.discovery.1",
+       "text": "Write your discovery questions: problem, users, data, constraints, how success is measured",
+       "meta": "one page"
+      },
+      {
+       "id": "customer.discovery.2",
+       "text": "List the questions customers ask most on upgrade calls, and what they really want to know",
+       "meta": "private notes · no customer details"
+      },
+      {
+       "id": "customer.discovery.3",
+       "text": "Run two mock discovery calls with a colleague or friend playing the customer",
+       "meta": "30 min each"
+      },
+      {
+       "id": "customer.discovery.4",
+       "text": "Turn one mock call into a one-page problem statement and have your “customer” correct it"
+      }
+     ]
+    },
+    {
+     "id": "customer.scoping",
+     "title": "Scoping · Phase 2 · May–Jul 2027",
+     "items": [
+      {
+       "id": "customer.scoping.1",
+       "text": "Turn a vague request (“we want an AI chatbot”) into a one-page scope: in, out, assumptions, risks"
+      },
+      {
+       "id": "customer.scoping.2",
+       "text": "Set measurable success criteria for Project 3 before building: baseline, target, how you will check",
+       "meta": "Project 3"
+      },
+      {
+       "id": "customer.scoping.3",
+       "text": "Estimate the hours for Project 3 up front, then compare with what it really took",
+       "meta": "Project 3"
+      },
+      {
+       "id": "customer.scoping.4",
+       "text": "Split a mock project into a two-week pilot and a rollout, with a clear stop-or-continue test"
+      }
+     ]
+    },
+    {
+     "id": "customer.demos",
+     "title": "Demos and objections · Phase 3 · Aug–Nov 2027",
+     "items": [
+      {
+       "id": "customer.demos.1",
+       "text": "Give a 10-minute demo that opens with the customer’s problem, not the technology",
+       "meta": "Project 4 or 5"
+      },
+      {
+       "id": "customer.demos.2",
+       "text": "Record that demo, watch it back and give it again, better"
+      },
+      {
+       "id": "customer.demos.3",
+       "text": "Prepare a backup for when a live demo fails, and practise switching to it"
+      },
+      {
+       "id": "customer.demos.4",
+       "text": "Write honest answers to ten objections: security, privacy, accuracy, cost, lock-in",
+       "meta": "one page"
+      },
+      {
+       "id": "customer.demos.5",
+       "text": "Explain a wrong AI answer to a non-technical listener: what happened, the impact, the fix"
+      }
+     ]
+    },
+    {
+     "id": "customer.delivery",
+     "title": "Delivery and trust · Phase 4 · Dec 2027–Feb 2028",
+     "items": [
+      {
+       "id": "customer.delivery.1",
+       "text": "Write a rollout plan for Project 7: first users, training, support, rollback",
+       "meta": "Project 7"
+      },
+      {
+       "id": "customer.delivery.2",
+       "text": "Watch three people use one of your projects and fix one problem each of them hit"
+      },
+      {
+       "id": "customer.delivery.3",
+       "text": "Practise saying no: turn down an out-of-scope request and offer an alternative",
+       "meta": "mock call"
+      },
+      {
+       "id": "customer.delivery.4",
+       "text": "Present a recommendation to a decision-maker in five minutes: options, cost, your advice"
+      }
+     ]
+    },
+    {
+     "id": "customer.stories",
+     "title": "Interview evidence · Phase 5 · Mar–Jun 2028",
+     "items": [
+      {
+       "id": "customer.stories.1",
+       "text": "Write five customer stories: a difficult customer, a failure, a trade-off, a tight deadline, a no",
+       "meta": "sanitised"
+      },
+      {
+       "id": "customer.stories.2",
+       "text": "Run a mock FDE case: discover, scope and present a solution in 60 minutes"
+      }
+     ]
+    }
+   ]
   }
  ],
  "fdeProjects": [
