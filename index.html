@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Storage → FDE · Dinesh's AI Engineering Logbook</title>
+<meta name="description" content="A personal, tickable roadmap from storage engineering to Forward Deployed Engineer: 16 levels of AI engineering, NetApp AI certifications, current-role work and eight portfolio projects.">
+<meta name="theme-color" content="#0a1019">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Storage → FDE · AI Engineering Logbook">
+<meta property="og:description" content="16 levels, 8 portfolio projects, NetApp AI certs. Progress tracked in public.">
+<meta property="og:image" content="assets/img/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%230a1019' stroke='%23f2a541' stroke-width='2'/><text x='16' y='21' font-family='Georgia' font-size='13' font-weight='700' text-anchor='middle' fill='%23f2a541'>DY</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..700,0..100,0..1;1,9..144,300..700,0..100,0..1&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<a class="sr-only" href="#levels">Skip to the roadmap</a>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Home"><span class="brand__mark">DY</span><span class="brand__name">Storage → FDE logbook</span></a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#role">Current role</a><a href="#map">Phases</a><a href="#levels">Levels</a><a href="#projects">Projects</a><a href="#certs">Certs</a><a href="#platform">Platform</a>
+    </nav>
+    <div class="topbar__actions">
+      <span class="save-dot" id="saveDot" title="Saved in this browser"></span>
+      <button class="btn" id="btnExport" title="Download progress as JSON" aria-label="Export progress"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v3h16v-3"/></svg><span class="lbl">Export</span></button>
+      <button class="btn" id="btnImport" title="Load progress from JSON" aria-label="Import progress"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15V3m0 0 4 4m-4-4-4 4M4 17v3h16v-3"/></svg><span class="lbl">Import</span></button>
+      <input type="file" id="fileImport" accept="application/json,.json" hidden>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <div class="reveal">
+        <div class="eyebrow" id="heroEyebrow">Personal roadmap · Dec 2026 → mid-2028</div>
+        <h1>From storage engineer to <em>forward-deployed</em>.</h1>
+        <p class="hero__lead" id="heroLead"></p>
+        <p class="hero__pos" id="heroPos"></p>
+        <div class="stats" role="group" aria-label="Progress summary">
+          <div class="stat"><div class="stat__v" id="stPct">0%</div><div class="stat__l">overall</div></div>
+          <div class="stat"><div class="stat__v" id="stItems">0</div><div class="stat__l">items ticked</div></div>
+          <div class="stat"><div class="stat__v" id="stLevels">0/16</div><div class="stat__l">levels done</div></div>
+          <div class="stat"><div class="stat__v" id="stDays">0</div><div class="stat__l">days to target</div></div>
+        </div>
+      </div>
+      <figure class="art reveal" style="animation-delay:.12s;margin:0" aria-label="Generative artwork that grows denser as progress increases">
+        <canvas id="art" width="1000" height="1000"></canvas>
+        <div class="art__seed mono" id="artSeed">SEED 2028 · FIELD 0%</div>
+        <figcaption class="art__ring">
+          <div class="ring" id="ring" style="--p:0"><span id="ringTxt">0%</span></div>
+          <div class="art__caption">Contour field<b id="artCaption">Every tick adds a line.</b></div>
+        </figcaption>
+      </figure>
+    </div>
+    <div class="wrap timeline" aria-label="Milestone timeline"><div class="tl" id="timeline"></div></div>
+  </section>
+
+  <div class="toolbar">
+    <div class="wrap">
+      <label class="search"><span class="sr-only">Search every item</span>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Search topics, projects, certs… ( / )" autocomplete="off">
+      </label>
+      <div class="seg" role="group" aria-label="Filter">
+        <button data-f="all" aria-pressed="true">All</button><button data-f="todo" aria-pressed="false">To do</button><button data-f="done" aria-pressed="false">Done</button>
+      </div>
+      <button class="btn btn--ghost" id="btnExpand">Expand all</button>
+      <span class="toolbar__count" id="count"></span>
+    </div>
+  </div>
+
+  <section class="block" id="role"><div class="wrap">
+    <div class="sec-head"><div><div class="sec-num">01 · NOW</div><h2>Current role, current momentum</h2>
+      <p>What I already do in the Managed Upgrade Service, what I am learning right now, and how daily work becomes portfolio evidence.</p></div></div>
+    <div id="track-role"></div>
+  </div></section>
+
+  <section class="block" id="map"><div class="wrap">
+    <div class="sec-head"><div><div class="sec-num">02 · MAP</div><h2>Seven phases, sixteen levels</h2>
+      <p>Go through the phases in order. A level is done when its project is built and every outcome can be demonstrated, not when the videos are watched.</p></div></div>
+    <div class="phases" id="phases"></div>
+  </div></section>
+
+  <section class="block" id="levels"><div class="wrap">
+    <div class="sec-head"><div><div class="sec-num">03 · LEVELS</div><h2>The levels, in order</h2>
+      <p>Open a level to tick topics, see where it lands on my FDE timeline, the storage-flavoured twist, and free resources.</p></div></div>
+    <div id="levelList"></div>
+  </div></section>
+
+  <section class="block" id="projects"><div class="wrap">
+    <div class="sec-head"><div><div class="sec-num">04 · PROOF</div><h2>Eight portfolio projects</h2>
+      <p>Each one reuses the last. A project is finished only when a stranger can run it from the README in under 30 minutes, see tests pass, and read how it was measured.</p></div></div>
+    <div class="projects" id="projectGrid"></div>
+  </div></section>
+
+  <section class="block" id="certs"><div class="wrap">
+    <div class="sec-head"><div><div class="sec-num">05 · CERTS</div><h2>NetApp AI certifications</h2>
+      <p>The AI Solutions Associate path first, then the NS0-901 AI Expert exam (60 questions · 90 min · 66% to pass · $250). Domain weights shown.</p></div></div>
+    <div id="track-cert"></div>
+  </div></section>
+
+  <section class="block" id="platform"><div class="wrap">
+    <div class="sec-head"><div><div class="sec-num">06 · PLATFORM</div><h2>Platform, cloud &amp; data</h2>
+      <p>The infrastructure half of the FDE job: cloud, Kubernetes with Trident, IaC, observability and a little front end.</p></div></div>
+    <div id="track-platform"></div>
+  </div></section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div><b>How progress is saved.</b> Ticks and notes are stored in this browser (localStorage).<br>Use <b>Export</b> to back up or move devices, and <b>Import</b> to restore. Commit the JSON to the repo for a public record.</div>
+    <div style="display:flex;gap:8px;align-items:flex-start">
+      <button class="btn" id="btnExport2">Export progress</button>
+      <button class="btn btn--danger" id="btnReset">Reset…</button>
+    </div>
+    <div class="mono" id="lastSaved">Not saved yet</div>
+  </div>
+</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/art.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
