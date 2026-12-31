@@ -6338,7 +6338,7 @@ window.ROADMAP = {
     },
     {
      "id": "role.app",
-     "title": "MUS Upgrade Recommendation app (internal Maia App)",
+     "title": "MUS Upgrade Recommendation app",
      "items": [
       {
        "id": "role.app.1",

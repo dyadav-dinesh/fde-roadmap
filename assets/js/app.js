@@ -27,7 +27,7 @@
   const phColor = id => `var(--ph-${id})`;
 
   /* ---------------- state ---------------- */
-  let state = load();
+  let state = load(), canSave = true;
   function blank() { return { v: 1, checked: {}, notes: {}, updated: null }; }
   function load() {
     try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.checked) return Object.assign(blank(), s); } catch (e) { }
@@ -35,12 +35,36 @@
   }
   function save() {
     state.updated = new Date().toISOString();
-    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { toast("Could not save: storage is full or blocked"); }
+    try { localStorage.setItem(KEY, JSON.stringify(state)); canSave = true; } catch (e) { canSave = false; toast("Could not save: storage is full or blocked"); }
     const dot = $("#saveDot"); dot.classList.remove("pulse"); void dot.offsetWidth; dot.classList.add("pulse");
     stampSaved();
   }
+  // Apply one change on top of what is stored right now, so another open tab is never overwritten.
+  // If the last save failed, storage is out of date: keep working from memory instead.
+  function commit(change) {
+    const stored = canSave && load();
+    if (stored) state = stored;
+    change(state); save();
+  }
   function stampSaved() {
     $("#lastSaved").textContent = state.updated ? "Last saved " + new Date(state.updated).toLocaleString() : "Not saved yet";
+  }
+
+  /* ---------------- notes (saved shortly after typing stops, or at once when leaving) ---------------- */
+  const pendingNotes = new Map();       // level id -> textarea with unsaved text
+  let noteTimer = null;
+  function queueNote(id, area) { pendingNotes.set(id, area); clearTimeout(noteTimer); noteTimer = setTimeout(flushNotes, 400); }
+  function flushNotes() {
+    clearTimeout(noteTimer); if (!pendingNotes.size) return;
+    commit(s => pendingNotes.forEach((area, id) => { s.notes[id] = area.value; }));
+    pendingNotes.clear();
+  }
+  function dropPendingNotes() { clearTimeout(noteTimer); pendingNotes.clear(); }
+  function fillNotes() {
+    D.levels.forEach(L => {
+      const t = $("#note-" + L.id), v = state.notes[L.id] || "";
+      if (t && !pendingNotes.has(L.id) && t.value !== v) t.value = v;
+    });
   }
 
   /* ---------------- leaf registry ---------------- */
@@ -146,7 +170,7 @@
       const pill = el("span", { class: "pill" }, "not started"); UI.levelPills.push({ L, pill });
       const mods = el("div", { class: "mods" }, L.modules.map(m => {
         const mcb = el("input", { type: "checkbox", class: "cb", "aria-label": "Tick every topic in " + m.title, onclick: e => e.stopPropagation(),
-          onchange: e => { moduleLeaves(m).forEach(id => state.checked[id] = e.target.checked); save(); refresh(); } });
+          onchange: e => { const on = e.target.checked; commit(s => moduleLeaves(m).forEach(id => { s.checked[id] = on; })); refresh(); } });
         UI.modCbs.push({ m, cb: mcb });
         const count = el("span", { class: "mod__c" }, "");
         UI.bars.push({ ids: moduleLeaves(m), fill: null, pct: count, fmt: "count" });
@@ -160,7 +184,7 @@
       const projLinks = L.projects.length ? el("div", { class: "proj-links" }, L.projects.map(n => el("a", { href: "#proj-" + n }, "Project " + n))) : el("p", {}, "Concept level: feeds every project.");
       const notes = el("textarea", { id: "note-" + L.id, placeholder: "What I built, links, blockers, dates…" });
       notes.value = (state && state.notes && state.notes[L.id]) || "";
-      let tmr; notes.addEventListener("input", () => { clearTimeout(tmr); tmr = setTimeout(() => { state.notes[L.id] = notes.value; save(); }, 400); });
+      notes.addEventListener("input", () => queueNote(L.id, notes));
       const card = el("details", { class: "card level", id: "lvl-" + L.n, style: `--c:${c}` },
         el("summary", {},
           el("div", { class: "card__idx" }, String(L.n).padStart(2, "0")),
@@ -229,25 +253,49 @@
 
   /* ---------------- search + filter ---------------- */
   let filter = "all", query = "";
+  const HEADS = [];                     // searchable headings: { node, text, box }
+  function indexHeadings() {
+    document.querySelectorAll(".mod__t, .cap h4, .group__h h4, .proj h3, .card__title").forEach(node =>
+      HEADS.push({ node, text: node.textContent, box: node.closest(".mod, .cap, .group, .proj, details.card") }));
+  }
+  function mark(node, text, q) {
+    const i = q ? text.toLowerCase().indexOf(q) : -1;
+    if (i >= 0) node.innerHTML = esc(text.slice(0, i)) + "<mark>" + esc(text.slice(i, i + q.length)) + "</mark>" + esc(text.slice(i + q.length));
+    else if (node.firstElementChild) node.textContent = text;
+  }
+  // Ids to show for a query. A module, build, group or project title brings in all its items.
+  // A level or track title does so only when nothing inside it matches more closely.
+  function searchIds(q) {
+    const hits = new Set(), titled = new Set();
+    const idsIn = box => [...box.querySelectorAll(".ck li")].map(li => li.dataset.id);
+    UI.lis.forEach((li, id) => { if (li.dataset.text.includes(q)) hits.add(id); });
+    const heads = HEADS.filter(h => h.text.toLowerCase().includes(q));
+    heads.filter(h => !h.box.matches("details.card")).forEach(h => idsIn(h.box).forEach(id => hits.add(id)));
+    heads.filter(h => h.box.matches("details.card")).forEach(h => {
+      const ids = idsIn(h.box); if (!ids.some(id => hits.has(id))) ids.forEach(id => titled.add(id));
+    });
+    return { hits, titled };
+  }
   function applyFilter() {
     const q = query.trim().toLowerCase();
+    const { hits, titled } = q ? searchIds(q) : { hits: null, titled: null };
     let shown = 0;
     UI.lis.forEach((li, id) => {
       const on = isOn(id);
-      const matchQ = !q || li.dataset.text.includes(q);
+      const matchQ = !q || hits.has(id) || titled.has(id);
       const matchF = filter === "all" || (filter === "done" ? on : !on);
       const vis = matchQ && matchF;
       li.classList.toggle("hidden", !vis);
       if (vis) shown++;
-      const t = li.querySelector(".t"), txt = LEAF.get(id).text;
-      if (q && matchQ) { const i = txt.toLowerCase().indexOf(q); t.innerHTML = i >= 0 ? esc(txt.slice(0, i)) + "<mark>" + esc(txt.slice(i, i + q.length)) + "</mark>" + esc(txt.slice(i + q.length)) : esc(txt); }
-      else if (t.firstElementChild) t.textContent = txt;
+      mark(li.querySelector(".t"), LEAF.get(id).text, q);
     });
+    HEADS.forEach(h => mark(h.node, h.text, q));
     const active = !!q || filter !== "all";
     document.querySelectorAll(".mod, .group, details.card, .proj").forEach(box => {
-      const any = !!box.querySelector(".ck li:not(.hidden)");
+      const vis = [...box.querySelectorAll(".ck li:not(.hidden)")], any = vis.length > 0;
       box.classList.toggle("hidden", active && !any);
-      if (q && any && box.tagName === "DETAILS") box.open = true;
+      // open what matched; when only the level title matched, leave its modules closed
+      if (q && box.tagName === "DETAILS" && any && (box.matches(".card") || vis.some(li => hits.has(li.dataset.id)))) box.open = true;
     });
     $("#count").textContent = active ? `${shown} matching items` : `${ALL.length.toLocaleString()} items`;
   }
@@ -255,13 +303,38 @@
   /* ---------------- events ---------------- */
   document.addEventListener("change", e => {
     const cb = e.target.closest("input.cb[data-id]"); if (!cb) return;
-    state.checked[cb.dataset.id] = cb.checked; save(); refresh();
+    const id = cb.dataset.id, on = cb.checked;
+    commit(s => { s.checked[id] = on; }); refresh();
   });
   $("#q").addEventListener("input", e => { query = e.target.value; applyFilter(); });
   document.addEventListener("keydown", e => { if (e.key === "/" && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "TEXTAREA") { e.preventDefault(); $("#q").focus(); } });
-  document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => {
-    filter = b.dataset.f; document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x === b)); applyFilter();
-  }));
+  function setFilter(f) { filter = f; document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x.dataset.f === f)); applyFilter(); }
+  document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => setFilter(b.dataset.f)));
+
+  // keep this tab current when another tab saves, and never leave with unsaved notes
+  function syncFromStorage() { state = load() || blank(); fillNotes(); stampSaved(); refresh(); }
+  window.addEventListener("storage", e => { if (e.key === KEY || e.key === null) syncFromStorage(); });
+  window.addEventListener("pageshow", e => { if (e.persisted) syncFromStorage(); });
+  window.addEventListener("pagehide", flushNotes);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushNotes(); });
+
+  // links to a level or project: clear a search that hides it, and open the card
+  function revealTarget(hash) {
+    if (!/^#(lvl|proj)-\d+$/.test(hash)) return null;
+    const target = $(hash); if (!target) return null;
+    if (target.classList.contains("hidden")) { query = ""; $("#q").value = ""; setFilter("all"); }
+    if (target.tagName === "DETAILS") target.open = true;
+    return target;
+  }
+  document.addEventListener("click", e => { const a = e.target.closest('a[href^="#"]'); if (a) revealTarget(a.getAttribute("href")); });
+  window.addEventListener("hashchange", () => revealTarget(location.hash));
+
+  // section menu on small screens
+  const nav = $("#nav"), btnMenu = $("#btnMenu");
+  function setMenu(open) { nav.classList.toggle("open", open); btnMenu.setAttribute("aria-expanded", open); }
+  btnMenu.addEventListener("click", () => setMenu(!nav.classList.contains("open")));
+  document.addEventListener("click", e => { if (!btnMenu.contains(e.target) && (!nav.contains(e.target) || e.target.closest("a"))) setMenu(false); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && nav.classList.contains("open")) { setMenu(false); btnMenu.focus(); } });
   let expanded = false;
   $("#btnExpand").addEventListener("click", () => {
     expanded = !expanded;
@@ -270,6 +343,7 @@
   });
 
   function doExport() {
+    flushNotes();
     const payload = { app: "fde-logbook", version: 1, exportedAt: new Date().toISOString(), checked: state.checked, notes: state.notes,
       summary: { done: ALL.filter(isOn).length, total: ALL.length } };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
@@ -280,8 +354,9 @@
   function importData(obj, src) {
     if (!obj || typeof obj.checked !== "object") throw new Error("Not a logbook progress file");
     const known = Object.keys(obj.checked).filter(k => LEAF.has(k)).length;
+    dropPendingNotes();
     state = Object.assign(blank(), { checked: obj.checked, notes: obj.notes || {} });
-    save(); D.levels.forEach(L => { const t = $("#note-" + L.id); if (t) t.value = state.notes[L.id] || ""; }); refresh();
+    save(); fillNotes(); refresh();
     toast(`Loaded ${known} ticks from ${src}`);
   }
   $("#btnExport").addEventListener("click", doExport);
@@ -294,7 +369,7 @@
   });
   $("#btnReset").addEventListener("click", () => {
     if (!confirm("Reset all ticks and notes in this browser? Export first if you want a backup.")) return;
-    state = blank(); save(); D.levels.forEach(L => { const t = $("#note-" + L.id); if (t) t.value = ""; }); refresh(); toast("Reset to the starting state");
+    dropPendingNotes(); state = blank(); save(); fillNotes(); refresh(); toast("Reset to the starting state");
   });
 
   let toastT; function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2600); }
@@ -307,18 +382,20 @@
     renderPhases(); renderLevels(); renderProjects();
     $("#track-cert").append(renderTrack(D.tracks[1], true));
     $("#track-platform").append(renderTrack(D.tracks[2], false));
+    indexHeadings();
     if (!state) {
       state = blank();
       // first visit: if the repo has a committed progress.json, start from it (public progress)
       try {
         if (location.protocol.startsWith("http")) {
           const r = await fetch("progress.json", { cache: "no-store" });
-          if (r.ok) { const j = await r.json(); if (j && j.checked) { state.checked = j.checked; state.notes = j.notes || {}; } }
+          if (r.ok) { const j = await r.json(); if (j && j.checked && !load()) { state.checked = j.checked; state.notes = j.notes || {}; } }
         }
       } catch (e) { /* no published progress: fine */ }
-      D.levels.forEach(L => { const t = $("#note-" + L.id); if (t) t.value = state.notes[L.id] || ""; });
+      fillNotes();
     }
     stampSaved(); refresh();
+    const target = revealTarget(location.hash); if (target) target.scrollIntoView({ behavior: "instant" });
   }
   boot();
 })();

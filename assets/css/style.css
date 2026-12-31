@@ -79,6 +79,7 @@ a:hover{color:var(--amber)}
 .btn--amber{background:var(--amber);color:#1a1205;border-color:var(--amber)}
 .btn--amber:hover{background:var(--amber-2);border-color:var(--amber-2)}
 .btn--ghost{background:transparent}
+.btn--menu{display:none}
 .btn--danger:hover{border-color:var(--coral);color:var(--coral)}
 .save-dot{width:7px;height:7px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 0 rgba(65,209,191,.6)}
 .save-dot.pulse{animation:pulse 1s ease-out}
@@ -265,7 +266,11 @@ footer b{color:var(--paper-2);font-weight:500}
 @media (max-width:1100px){
   .phases{grid-template-columns:repeat(4,1fr)}
   .projects{grid-template-columns:repeat(2,1fr)}
-  .nav{display:none}
+  .nav{display:none;position:absolute;top:100%;left:0;right:0;margin:0;padding:8px 20px 12px;flex-direction:column;
+    background:var(--ink-1);border-bottom:1px solid var(--line);box-shadow:0 20px 40px -20px rgba(0,0,0,.8)}
+  .nav.open{display:flex}
+  .nav a{font-size:15px;padding:11px 10px;border-radius:var(--r-sm)}
+  .btn--menu{display:inline-flex}
 }
 @media (max-width:820px){
   .hero .wrap{grid-template-columns:1fr}
@@ -279,6 +284,7 @@ footer b{color:var(--paper-2);font-weight:500}
   .tl__m{width:80px}
 }
 @media (max-width:600px){
+  html{scroll-padding-top:172px}   /* the toolbar wraps to two rows here */
   .wrap{padding:0 16px}
   .phases{grid-template-columns:repeat(2,1fr)}
   .projects{grid-template-columns:1fr}
@@ -291,16 +297,12 @@ footer b{color:var(--paper-2);font-weight:500}
   .search{max-width:none;flex-basis:100%}
   .toolbar__count{display:none}
   .topbar__actions .btn span.lbl{display:none}
-  .brand__name{font-size:15px}
+  .topbar .wrap{gap:12px}
+  .brand{min-width:0}
+  .brand__name{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .mod__body{padding-left:12px}
   .tl{display:none}
 }
-@media print{
-  .topbar,.toolbar,.art,footer,.topbar__actions{display:none!important}
-  body{background:#fff;color:#000}
-  details{display:block}
-}
-
 /* align phase progress bars regardless of tag length */
 .phase{display:flex;flex-direction:column}
 .phase__lv{margin-bottom:12px}
@@ -312,3 +314,25 @@ footer b{color:var(--paper-2);font-weight:500}
 .notes textarea:focus{border-color:var(--amber);outline:none}
 .cap .ck{margin-left:4px;padding-left:10px;border-left:1px solid rgba(242,165,65,.25)}
 .ck small{font-size:11px}
+
+/* ---------- print: dark ink on white paper ---------- */
+@media print{
+  :root{
+    --ink-0:#fff;--ink-1:#fff;--ink-2:#fff;--ink-3:#999;--line:#bbb;
+    --paper:#111;--paper-2:#333;--paper-3:#555;
+    --amber:#8a5200;--amber-2:#8a5200;--teal:#0b6b60;--coral:#a83224;
+    --ph-foundations:#8a5200;--ph-retrieval:#2456a6;--ph-agentic:#0b6b60;--ph-trust:#a83224;
+    --ph-production:#6b3fb0;--ph-frontier:#3f6f17;--ph-interview:#7a5a00;
+    --shadow:none;
+  }
+  .topbar,.toolbar,.art,footer,.toast,body::after{display:none!important}
+  body{background:#fff}
+  .reveal{opacity:1;transform:none;animation:none}
+  .stats,.card,.note-box,.mod,.mod__out,.cap,.group,.notes textarea{background:#fff}
+  .bar{background:#ddd}
+  .bar,.bar>i,input.cb,.tl__fill,.tl__m i,.phase::before{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  input.cb::after{border-color:#fff}
+  .pill.done,.proj.complete::after{color:var(--teal);background:#fff;border:1px solid var(--teal)}
+  .chip-l.done{color:var(--c);background:#fff}
+  .ck li,.note-box,.stats{break-inside:avoid}
+}
