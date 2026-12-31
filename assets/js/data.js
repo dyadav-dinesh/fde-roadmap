@@ -7288,6 +7288,34 @@ window.ROADMAP = {
    ]
   }
  ],
+ "schedule": [
+  { "start": "2026-12-24", "end": "2027-01-31", "refs": ["role.phase0"] },
+  { "start": "2027-01-01", "end": "2027-06-30", "refs": ["cert.ps.req", "cert.ps.eth", "cert.ns0230", "cert.901.d1", "cert.901.d2", "cert.901.d3", "cert.901.d4", "cert.901.d5", "cert.901.go"] },
+  { "start": "2027-02-01", "end": "2027-04-30", "refs": ["L0"] },
+  { "start": "2027-02-01", "end": "2027-04-30", "refs": ["L1"] },
+  { "start": "2027-02-01", "end": "2027-04-30", "refs": ["P1", "P2"] },
+  { "start": "2027-02-01", "end": "2027-04-30", "refs": ["customer.discovery"] },
+  { "start": "2027-05-01", "end": "2027-06-30", "refs": ["L2"] },
+  { "start": "2027-07-01", "end": "2027-07-31", "refs": ["L3"] },
+  { "start": "2027-05-01", "end": "2027-07-31", "refs": ["platform.cloud", "platform.k8s", "platform.iac", "platform.obs", "platform.web"] },
+  { "start": "2027-05-01", "end": "2027-07-31", "refs": ["P3"] },
+  { "start": "2027-05-01", "end": "2027-07-31", "refs": ["customer.scoping"] },
+  { "start": "2027-08-01", "end": "2027-08-21", "refs": ["L4"] },
+  { "start": "2027-08-22", "end": "2027-09-18", "refs": ["L7"] },
+  { "start": "2027-09-19", "end": "2027-10-16", "refs": ["L5"] },
+  { "start": "2027-10-17", "end": "2027-10-30", "refs": ["L6"] },
+  { "start": "2027-10-31", "end": "2027-11-20", "refs": ["L8"] },
+  { "start": "2027-08-01", "end": "2027-11-30", "refs": ["P4", "P5", "P6"] },
+  { "start": "2027-08-01", "end": "2027-11-30", "refs": ["customer.demos"] },
+  { "start": "2027-12-01", "end": "2028-01-31", "refs": ["L9"] },
+  { "start": "2027-11-28", "end": "2028-01-31", "refs": ["L10"] },
+  { "start": "2028-01-01", "end": "2028-02-29", "refs": ["L11"] },
+  { "start": "2027-12-01", "end": "2028-02-29", "refs": ["L14"] },
+  { "start": "2027-12-01", "end": "2028-02-29", "refs": ["P7", "P8"] },
+  { "start": "2027-12-01", "end": "2028-02-29", "refs": ["customer.delivery"] },
+  { "start": "2028-03-01", "end": "2028-06-30", "refs": ["L15"] },
+  { "start": "2028-03-01", "end": "2028-06-30", "refs": ["customer.stories"] }
+ ],
  "milestones": [
   {
    "date": "2027-01-31",

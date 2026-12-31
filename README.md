@@ -8,6 +8,7 @@ A personal, tickable roadmap from storage engineering (ONTAP, StorageGRID, Linux
 
 | Section | What you track |
 |---|---|
+| **This week** | The next 5–10 items from the plan, the next milestone, and whether you are on track, ahead or behind |
 | **01 · Current role (MUS)** | Day-to-day upgrade work, the MUS Upgrade Recommendation app, the Python + Linux base plan, NetApp courses in progress, and what's already achieved |
 | **02 · Phases** | 7 phases with roll-up progress |
 | **03 · Levels 0–15** | 151 modules with tickable topics, a build project per level, an FDE timeline window, a storage-flavoured twist, free resources and notes |
@@ -48,6 +49,7 @@ git push -u origin main
 
 - All content lives in `assets/js/data.js`. You can edit text, add items or change dates there.
 - **Keep the `id` values stable.** Saved progress is keyed by item id, so renaming an id resets that item's tick. Add new items with new ids at the end of a list.
+- **This week** uses the dates in `schedule` in `data.js`. Each entry has a start, an end and the levels (`L4`), projects (`P2`) or track groups (`cert.901.d1`) it covers. If you move dates there, update the level's `fde` text too. Anything not listed there has no date and never counts as behind.
 - To make a level or module optional, add `"optional": true` to it. Remove the line to count it again.
 - Colours and fonts are CSS variables at the top of `assets/css/style.css`.
 - For a proper social-media preview, change the `og:image` URL in `index.html` to the full URL, e.g. `https://<your-username>.github.io/fde-roadmap/assets/img/og-image.png`.
